@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>امیر چاکلت | همون همیشگی</title>
+<meta name="claude:search" content="A Persian menu recommender for Amir Chocolate cafe. Answer a few yes or no questions about mood, hunger, taste and weather and get a drink with a dessert or snack, in the cafe's red and cream brand style.">
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Delius&family=Vazirmatn:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f8ece2;--card:#fffaf5;--ink:#47241c;--soft:#7d5a50;--red:#c9392a;--on:#fff;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#23110e;--card:#341b16;--ink:#fbeae0;--soft:#d3b0a3;--red:#f36b57;--on:#23110e;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#23110e;--card:#341b16;--ink:#fbeae0;--soft:#d3b0a3;--red:#f36b57;--on:#23110e;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Tahoma,sans-serif;line-height:1.9}
+main{max-width:26rem;margin:auto;padding:1rem;text-align:center}
+header{color:var(--red);line-height:1.4}
+.logo{font:3rem Tahoma,sans-serif}
+.en{font:1.3rem Tahoma,sans-serif;direction:ltr}
+.tag{font:700 1.4rem Tahoma,sans-serif}
+h1,h2{font-family:Tahoma,sans-serif;font-weight:400;line-height:1.7;margin:.3rem 0;color:var(--red)}
+h1{font-size:2.1rem}h2{font-size:1.6rem}
+.cup{width:90px;height:80px;margin:.8rem auto;border:5px solid var(--red);border-radius:8px 8px 42px 42px;position:relative}
+.cup::after{content:"";position:absolute;width:22px;height:30px;border:5px solid var(--red);border-radius:0 50% 50% 0;left:100%;top:12px}
+#liq{position:absolute;bottom:0;left:0;right:0;height:0;background:#6b3424;border-radius:0 0 36px 36px;transition:height .4s}
+.box{background:var(--card);border-radius:22px;padding:1.2rem}
+.side{border-top:2px dashed var(--red);margin-top:1rem;padding-top:.6rem}
+button{font:700 1.05rem Tahoma,sans-serif;border:2px solid var(--red);border-radius:99px;padding:.55rem 1.2rem;background:var(--red);color:var(--on);cursor:pointer;margin:.3rem;min-width:7rem}
+button.alt{background:transparent;color:var(--red)}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+p{margin:.4rem 0}.soft{color:var(--soft)}
+footer{font-size:.85rem;margin-top:1rem;direction:ltr}footer a{color:var(--red);display:block}
+@media(prefers-reduced-motion:reduce){#liq{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="logo">امیر چاکلت</div><div class="en">Amir Chocolate</div><div class="tag">همون همیشگی</div></header>
+<div class="cup" aria-hidden="true"><div id="liq"></div></div>
+<div class="box" id="box" aria-live="polite"></div>
+<footer><a href="https://instagram.com/amirchocolate.khozestan" target="_blank" rel="noopener">instagram: amirchocolate.khozestan</a><a href="https://www.amirchocolate.com" target="_blank" rel="noopener">www.amirchocolate.com</a></footer>
+</main>
+<script>
+// هر آیتم: اسم:شیرینی،تلخی،ترشی،خامه‌ای،کافئین،خاص‌بودن (۰ تا ۳):توضیح
+const L=(temp,str,season)=>str.trim().split("|").map(x=>{const[name,v,desc]=x.split(":");const[sweet,bitter,sour,creamy,caf,novel]=[...v].map(Number);return{name,temp,sweet,bitter,sour,creamy,caf,novel,desc,season}});
+const DRINKS=[
+...L(1,`اسپرسو:030030|اسپرسو دبل:030030|کافه لاته:110320|کاپوچینو:120220|کورتادو:020231|آمریکانو:031030|قهوه ترک:130031|قهوه یونانی:130032|موکا مخصوص:220231:اسپرسو با شکلات مایع|وایت موکا:310321|موکاچینو:220220|لاته کارامل:310320|لاته وانیل:210320|لاته فندق:210321|لاته شکلاتی:220320|لاته نارگیل:210322|هات چاکلت:310300|دارک چاکلت:221201|وایت چاکلت:300301|چاکلت میکس:310302|چای ماسالا:200212|نسکافه:110210|شیر کاکائو:300200|شیر پسته:200302|هات لوتوس:300302|هات نوتلا:310301|شیر عسل:200200|ماچا لاته:120223`),
+...L(1,`هات چاکلت مارشملو:310301|نیویورک هات چاکلت مارشملو:310303:با یه اسکوپ بستنی|موکا کوکی:310322|لاته پسته:200323|چاکلت ماچا:220223|هیزل موکا:220322:موکا با سیروپ فندق|ماچا پامپکین لاته:210323|دمنوش دلارام:101002:سیب و دارچین|لاته پامپکین اسپایس:210323|چای کرک:220122`,1),
+...L(-1,`آیس لاته پامپکین اسپایس:210323`,1),
+...L(-1,`فراپاچینو:210321|موکا فراپاچینو:320321|فراپه اورئو:300312|آیس آمریکانو:031030|آیس لاته:110220|آیس لاته کارامل:310220|آیس لاته وانیل:210220|آیس لاته فندق:210221|آیس لاته نارگیل:210222|کلد چاکلت:310301|آفوگاتو:220322:بستنی با یه شات اسپرسو|اورنج کافی:122033|آیس ماچا لاته:120222|اورنج ماچا:122023|آیس اسپرولینا:101203|آیس اوبه منگو:201203|آیس اوبه توت‌فرنگی:201203|آیس ماچا اوبه:210223`),
+...L(-1,`اسموتی هندوانه شاتوت:202001|اسموتی پرتقال شاتوت:103001|اسموتی استوایی:202102:آیس موکتل|اسموتی مرکبات و نعنا:103001|موهیتو:202000:لیمو و نعنا|رد موهیتو:202001|لیموناد:103000|اسموتی گواوا:201103|اسموتی ترش:003001|پیناکولادا:300202|جینجر لایم:102002|شیرموز:300200|آب هندوانه:200000|آب پرتقال:102000|آب سیب:201000|آب طالبی:200000`),
+...L(-1,`کافه گلاسه:220321|شکلات گلاسه:310301|بستنی مخصوص:300303:سه اسکوپ بستنی با دورچین میوه|بستنی اسکوپی:200200`),
+...L(-1,`شیک مخصوص امیر چاکلت:310303:موز و بادوم‌زمینی با بستنی شکلاتی|شیک نوتلا:310301|شیک بادام زمینی:200301|شیک کره لوتوس:300302|شیک اورئو:310301|شیک اسمارتیز:300302|شیک موز شکلات:310301|شیک شکلات:310300|شیک شکلات تلخ:121301|شیک شکلات تکه‌ای:310301|شیک قهوه ترک:220322|شیک اسپرسو:220321|شیک کارامل:300300|شیک وانیل:200300|شیک نارگیل:200302|شیک شاتوت:202301|شیک توت‌فرنگی:201300|شیک اسپرسو بادام:220322|شیک موز پسته:300303|شیک پسته:200302|شیک ماچا:220323|شیک نوتلا بادام زمینی:310302|شیک معجون:300303|شیک پروتئین:100302|شیک پروتئین و اسپرسو:120323`),
+...L(1,`دمنوش سلامت:000001|دمنوش آویشن و پونه:010001|دمنوش به‌لیمو و بهارنارنج:001001|دمنوش گل‌گاوزبان و به‌لیمو:002002|دمنوش گل‌گاوزبان و بابونه:000002|چای ترش و زنجبیل:003002|چای سبز:020010|چای سبز، گل سرخ و دارچین:010012|چای سیاه:020020|چای سیاه طعم‌دار:110021`)
+];
+// دسر: اسم:شیرینی،تلخی،ترشی،خامه‌ای:توضیح
+const DESSERTS=`وافل نوتلا:3102:با میوه و بستنی|وافل عسل دارچین:3001:با میوه و بستنی|وافل نوتلا و گردو:3102:با میوه و بستنی|براونی شکلاتی:3202|براونی با بستنی:3203|نیویورک رول پسته:3002|نیویورک رول شکلاتی:3102|تویست فندق:2001|کرامبل سیب و دارچین:2011|رول دارچین:3001|موس شکلات:2103:بافت خامه‌ای|کرم بروله:3003:کاسترد با کارامل ترد|سه شیر:3003|سن سباستین:2013|تروپیکال:2013:موس نارگیل با روکش شکلات|تیرامیسو:2203:با طعم قهوه|دنیش پسته:2001|دنیش گردو:2001|چاکلت تویکس:3102|کوکی شکلاتی:3101|کوکی نوتلا:3101|کوکی بادام زمینی:2001|کوکی رژیمی:1000|کروسان شکلاتی:2101|کروسان نوتلا:3101|کروسان پینات:2001|کروسان خامه شکلاتی:3102|کروسان موز نوتلا:3102|کیم کروسان لوتوس:3002|کیم کروسان اورئو:3102`.split("|").map(x=>{const[name,v,desc]=x.split(":");const[sweet,bitter,sour,creamy]=[...v].map(Number);return{name,sweet,bitter,sour,creamy,desc:desc||""}});
+const SNACKS=[["کروسان لایت","پنیر، خیار، گوجه و گردو"],["ناچوز","تورتیلای ترد با پنیر کش‌دار و بیکن"],["چاپاتای بوقلمون","بوقلمون، کاهو و پنیر گودا"],["چاپاتای مرغ","سینه مرغ آبدار با گودای آب‌شده"],["چاپاتای گوشت و مرغ","دو تا طعم تو یه نون، با پنیر گودا"],["چاپاتای پپرونی","پپرونیِ تند و پنیر گودا"],["چاپاتای پینات","کره بادام‌زمینی و موز، با پنیر گودا"],["کلاب بوقلمون","سبک ولی سیرکننده"],["کلاب پپرونی","برای تیمِ طعمِ تند"],["کلاب گوشت و مرغ","پرملات و حسابی"],["کلاب پینات","کره بادام‌زمینی و موز"]].map(([name,desc])=>({name,desc}));
+const Q=[
+["امروز باتریت لو شده؟ 🔋","energy"],
+["با تلخیِ قهوه اوکی‌ای؟ ☕","coffee"],
+["هوسِ یه چیز شیرین کردی؟ 🍫","sweet"],
+["وایبِ امروزت شکلاتیه؟ 🤎","choc"],
+["ترش و میوه‌ای حالتو جا میاره؟ 🍋","fruit"],
+["با پسته و فندق و بادوم رفیقی؟ 🌰","nut"],
+["مودِ دنج و آرومی؟ 🫶","cozy"],
+["پایه‌ی امتحان یه چیز جدیدی؟ 👀","novel"],
+["امروز رژیمی باشه؟ 🥗","diet"]
+];
+const W=[["گرمه",-1],["معتدله",0],["سرده",1],["بارونیه",1]];
+const RE={choc:/شکلات|چاکلت|موکا|براونی|نوتلا|تویکس|اورئو|کاکائو/,fruit:/اسموتی|^آب |موهیتو|لیموناد|توت|تروپیکال|سیب|پیناکولادا|جینجر|موز|اورنج|منگو/,nut:/پسته|فندق|بادام|بادوم|گردو|پینات|هیزل|نوتلا|معجون|مخصوص امیر|اسنیک/,coffee:/اسپرسو|^لاته(?! پسته)|کافه|کاپوچینو|کورتادو|آمریکانو|قهوه|موکا|فراپ|آفوگاتو|کافی|نسکافه|تیرامیسو|آیس لاته/};
+const is=(k,x)=>RE[k].test(x.name);
+const JUICE=/^(اسموتی|آب |موهیتو|رد موهیتو|لیموناد|پیناکولادا|جینجر|شیرموز)/;
+const DIET=/^(آمریکانو|آیس آمریکانو|اسپرسو|دمنوش|چای سبز|چای سیاه|چای ترش|شیک پروتئین)/;
+const STAR=/وافل|سن سباستین|تیرامیسو|نیویورک رول|موس|کرم بروله|تروپیکال|سه شیر|براونی با/;
+let step,a,weather;
+const box=document.getElementById("box"),liq=document.getElementById("liq");
+const btn=(t,f,alt)=>{const b=document.createElement("button");b.textContent=t;b.onclick=f;if(alt)b.className="alt";box.append(b)};
+const fill=n=>liq.style.height=n*100/(Q.length+1)+"%";
+const rand=x=>x[Math.floor(Math.random()*x.length)];
+const mem={};
+const load=k=>{try{return JSON.parse(localStorage.getItem("amir-"+k))||mem[k]||[]}catch(e){return mem[k]||[]}};
+// از بهترین‌ها یکی که تازگی پیشنهاد نشده
+function pick(list,score,key,keep){
+let seen=load(key),pool=list.filter(x=>!seen.includes(x.name));
+if(!pool.length){pool=list.filter(x=>x.name!==seen[0]);seen=[]}
+const r=pool.map(x=>[x,score(x)+Math.random()*1.5]).sort((p,q)=>q[1]-p[1]).slice(0,4);
+const x=rand(r)[0];mem[key]=[x.name,...seen].slice(0,keep);
+try{localStorage.setItem("amir-"+key,JSON.stringify(mem[key]))}catch(e){}
+return x}
+const taste=x=>(is("choc",x)?(a.choc?2.5:-2.5):0)+(is("fruit",x)?(a.fruit?2.5:-2):0)+(is("nut",x)?1.5:0);
+function start(){step=0;a={};fill(0);
+box.innerHTML="<h2>سلاام، خوش اومدی! 👋</h2><p>موندی چی سفارش بدی؟ بسپرش به من. چند تا سوال فوری، بعدش وایبِ امروزت رو برات میارم ✨</p>";
+btn("بزن بریم 🚀",askW)}
+function askW(){box.innerHTML="<h2>بیرون چه خبره؟ 🌤️</h2>";W.forEach(w=>btn(w[0].replace(/ه$/,""),()=>{weather=w;fill(1);ask()},true))}
+function ask(){if(step>=Q.length)return result();
+box.innerHTML=`<p class="soft">${(step+1).toLocaleString("fa")} از ${Q.length.toLocaleString("fa")}</p><h2>${Q[step][0]}</h2>`;
+const go=v=>{a[Q[step][1]]=v;step++;fill(step+1);ask()};
+btn("آره",()=>go(true));btn("نه",()=>go(false),true)}
+function result(){
+const t=weather[1],h=new Date().getHours(),late=(h>=19||h<4)&&!a.energy;
+const salty=!a.sweet&&!a.coffee&&!a.diet;
+const want={sweet:a.sweet?2.5:.5,bitter:a.coffee?2:0,sour:a.fruit?2:0,creamy:a.cozy?3:1,caf:late||!a.coffee?0:a.energy?3:1.5,novel:a.novel?3:0};
+let pool=DRINKS.filter(d=>(!d.season||t===1)&&(a.nut||!is("nut",d))&&(a.coffee||!is("coffee",d)));
+if(a.diet)pool=pool.filter(d=>DIET.test(d.name));
+else if(salty)pool=pool.filter(d=>JUICE.test(d.name));
+if(t&&!salty&&!a.diet)pool=pool.filter(d=>d.temp!==-Math.sign(t)); // تو سرما سرد و تو گرما داغ نده
+const m=pick(pool,d=>{let s=d.temp*t*2.5+(d.season?1.5:0)+taste(d)+(a.coffee&&is("coffee",d)?3:0);
+for(const k of ["sweet","bitter","sour","creamy","caf","novel"])s-=Math.abs(d[k]-want[k])*(k==="novel"?.5:.8);return s},"drink",14);
+let c=null;
+if(a.diet){if(!m.name.startsWith("شیک"))c=a.sweet?{name:"کوکی رژیمی",desc:""}:{name:"کروسان لایت",desc:""}}
+else if(salty)c=pick(SNACKS.filter(x=>a.nut||!is("nut",x)),x=>0,"snack",8);
+else if(!m.name.startsWith("شیک"))c=pick(DESSERTS.filter(x=>x.name!=="کوکی رژیمی"&&(a.nut||!is("nut",x))),d=>taste(d)+(STAR.test(d.name)?2.5:0)-(d.name.startsWith("کوکی")?1:0)+(m.bitter>1?d.sweet*.6+d.creamy*.4:-d.sweet*.3+d.sour*.8)+(a.coffee&&is("coffee",d)?1:0),"dessert",14);
+const mood=a.choc?"شکلات‌باز":a.fruit?"میوه‌ای و سرحال":a.coffee?"قهوه‌خورِ حرفه‌ای":"نرم و آروم";
+const vibe=a.energy?"پرانرژی‌لازم":a.cozy?"دنج":a.novel?"ماجراجو":"ریلکس";
+const feel=a.energy?"باتریت خالیه و یه شارژِ درست‌وحسابی می‌خوای":a.cozy?"امروز دلت آرامش و یه گوشه‌ی دنج می‌خواد":a.novel?"از تکراری خسته‌ای و دلت هیجان می‌خواد":"امروز رو مودِ خوبی هستی و دلت یه حال کوچولو می‌خواد";
+const sense=m.name.startsWith("شیک")?"غلیظ و یخ، از اونایی که تا تهِ لیوان با نی دنبالش می‌کنی":is("choc",m)?"اولین قلپش مثل شکلاتِ آب‌شده می‌شینه رو زبونت":is("fruit",m)?"خنک و آبدار، انگار یهو کولرِ دلت روشن شه":m.name.includes("دمنوش")||m.name.startsWith("چای")?"بوش که بلند شه، نصفِ خستگیت رفته":is("coffee",m)?"عطرِ قهوه‌ش قبل از خودش می‌رسه":"نرم و خوش‌عطر، آروم‌آروم مزه می‌ده";
+const pair=!c?"خودش یه دسرِ کامله، چیزی کنارش لازم نیست.":a.diet?"سبک و بی‌عذاب‌وجدان.":salty?"اول یه لقمه‌ی نمکی و پرملات، بعد یه قلپ خنک که دهنت تازه شه.":m.bitter>1?`تلخیِ ${m.name} با شیرینیِ ${c.name} یه بالانسِ خفن می‌سازه.`:c.sour>1?`ترشیِ ملایمِ ${c.name} نمی‌ذاره دلتو بزنه.`:`یه قلپ ${m.name}، یه قاشق ${c.name}؛ ترکیبیه که پشیمون نمی‌شی.`;
+const title=!c?`یه ${m.name}`:salty?`اول یه ${c.name}<br>با یه ${m.name}`:`یه ${m.name}<br>کنارش یه ${c.name}`;
+let tip=c&&c.desc?`${c.name}: ${c.desc}`:m.desc?`${m.name}: ${m.desc}`:"";
+if(m.name.startsWith("اسپرسو"))tip=a.energy?"با ۱۰۰٪ روبوستا بگیرش، پرزور.":"با ۹۰٪ عربیکا بگیرش، خوش‌عطر.";
+box.innerHTML=`<p class="soft">تیپِ امروزت: <b>${mood}ِ ${vibe}</b> 😎</p><h1>${title}</h1><p>${feel}. ${sense}.</p><p>${pair}</p><p class="soft">${tip}</p><p><b>${rand(["بهم اعتماد کن، همینو بگیر 😉","اگه جای تو بودم، بی‌معطلی همینو می‌گرفتم.","برو سفارش بده، بعدش دعام می‌کنی ❤️"])}</b></p>`;
+btn("یکی دیگه رو کن 🔁",result,true);btn("از اول",start)}
+start();
+</script>
+</body>
+</html>
